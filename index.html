@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ju Figurinhas by Jardel</title>
+<meta name="theme-color" content="#1b0f2e">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-512.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(180deg,#241040,#12081f 55%);color:#fff;min-height:100vh}
+header{padding:18px 16px 8px;display:flex;gap:12px;align-items:center}.logo{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#7b2ff7,#f107a3,#ff8a00);display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{margin:0;font-size:24px}h1 span{background:linear-gradient(90deg,#f107a3,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.75;font-size:13px}main{padding:10px 14px 90px;max-width:720px;margin:auto}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;position:sticky;top:0;background:#1b0f2ee8;padding:8px 0;z-index:5;backdrop-filter:blur(8px)}
+button{border:0;border-radius:14px;padding:13px 10px;font-weight:800;font-size:15px;background:#2c1a4d;color:#fff;cursor:pointer}button.on{background:linear-gradient(90deg,#f107a3,#ff8a00)}
+button.big{width:100%;background:linear-gradient(90deg,#f107a3,#ff8a00);font-size:17px;padding:16px;margin-top:10px}
+button.ghost{background:#2c1a4d;width:100%;margin-top:8px}button:disabled{opacity:.45}
+.card{background:#ffffff12;border:1px solid #ffffff22;border-radius:18px;padding:14px;margin-top:12px}
+label{display:block;font-size:13px;opacity:.85;margin:12px 0 5px}input[type=text],select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff33;background:#12081f;color:#fff;font-size:16px}
+input[type=range]{width:100%;accent-color:#f107a3}input[type=color]{width:64px;height:42px;border:0;background:none}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+canvas#cv,video#vid{width:min(88vw,420px);aspect-ratio:1;display:block;margin:12px auto;border-radius:18px;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 0 0/24px 24px;touch-action:none}
+video#vid{object-fit:cover;background:#000}
+.pack{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}.pack figure{margin:0;background:#ffffff10;border-radius:14px;padding:8px;text-align:center}
+.pack img,.pack video{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px}.pack button{padding:7px;font-size:12px;margin-top:6px;width:100%}
+.msg{white-space:pre-line;line-height:1.5;font-size:14px}.hint{font-size:13px;opacity:.75;line-height:1.45}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px}.chk input{width:20px;height:20px;accent-color:#f107a3}
+.hidden{display:none!important}
+</style></head><body>
+<header><div class="logo">JU</div><div><h1>Ju <span>Figurinhas</span></h1><div class="sub">by Jardel • foto, vídeo animado e vídeo com áudio</div></div></header>
+<main>
+<nav class="tabs">
+<button data-tab="foto" class="on">🖼️ Foto</button><button data-tab="video">🎬 Vídeo</button><button data-tab="pacote">📦 Pacote <span id="packCount"></span></button><button data-tab="ajuda">❓ Como usar</button>
+</nav>
+
+<section id="tab-foto">
+<div class="card">
+<button class="big" id="pickPhoto">Escolher foto</button>
+<input type="file" id="photoIn" accept="image/*" class="hidden">
+<canvas id="cv" width="512" height="512"></canvas>
+<div class="hint">Arraste a foto pra posicionar. Figurinha final: 512×512 WebP, pronta pro WhatsApp.</div>
+<label>Zoom</label><input type="range" id="zoom" min="50" max="300" value="100">
+<label>Texto de cima</label><input type="text" id="txtTop" placeholder="Ex.: BOM DIA!">
+<label>Texto de baixo</label><input type="text" id="txtBot" placeholder="Ex.: kkkkk">
+<div class="row"><div><label>Cor do texto</label><input type="color" id="txtColor" value="#ffffff"></div>
+<div><label>Tamanho</label><input type="range" id="txtSize" min="28" max="110" value="64"></div></div>
+<div class="row"><div><label>Fundo</label><select id="bgMode"><option value="transp">Transparente</option><option value="color">Cor</option><option value="blur">Foto desfocada</option></select></div>
+<div><label>Cor do fundo</label><input type="color" id="bgColor" value="#7b2ff7"></div></div>
+<label class="chk"><input type="checkbox" id="border" checked> Borda branca de figurinha</label>
+<button class="big" id="dlPhoto">Baixar figurinha</button>
+<button class="ghost" id="sharePhoto">Compartilhar</button>
+<button class="ghost" id="addPhoto">Adicionar ao pacote</button>
+<p class="msg" id="photoMsg"></p>
+</div></section>
+
+<section id="tab-video" class="hidden">
+<div class="card">
+<button class="big" id="pickVideo">Escolher vídeo curto</button>
+<input type="file" id="videoIn" accept="video/*" class="hidden">
+<video id="vid" playsinline loop controls></video>
+<div class="row"><div><label>Começar em (segundos)</label><input type="range" id="vStart" min="0" max="30" step="0.1" value="0"></div>
+<div><label>Duração (até 6s)</label><input type="range" id="vDur" min="1" max="6" step="0.5" value="3"></div></div>
+<p class="hint" id="vInfo">Escolha um vídeo. O corte é quadrado, igual figurinha.</p>
+<button class="big" id="expAnim">Criar figurinha animada (GIF)</button>
+<button class="big" id="expAudio">Criar vídeo com áudio (MP4/WebM)</button>
+<button class="ghost" id="addVideo" disabled>Adicionar última criação ao pacote</button>
+<p class="msg" id="videoMsg"></p>
+</div></section>
+
+<section id="tab-pacote" class="hidden">
+<div class="card">
+<label>Nome do pacote</label><input type="text" id="packName" value="Ju Figurinhas">
+<div class="pack" id="pack"></div>
+<p class="hint" id="packHint">Pacote vazio. Crie figurinhas e toque em “Adicionar ao pacote”. WhatsApp aceita pacote com 3 a 30 figurinhas.</p>
+<button class="big" id="dlPack">Baixar pacote (.zip)</button>
+<button class="ghost" id="sharePack">Compartilhar pacote</button>
+<p class="msg" id="packMsg"></p>
+</div></section>
+
+<section id="tab-ajuda" class="hidden"><div class="card msg">
+<b>Android</b>
+1. Crie a figurinha e baixe/compartilhe.
+2. No WhatsApp, abra uma conversa → figurinhas → Criar figurinha, ou “Adicionar a pacote de figurinhas” numa figurinha recebida.
+3. Vídeo com áudio: envie como vídeo/figurinha de vídeo quando o seu WhatsApp mostrar essa opção.
+
+<b>iPhone</b>
+1. Baixe a figurinha e salve em Arquivos/Fotos.
+2. No WhatsApp, figurinhas → Criar figurinha e escolha a imagem/vídeo.
+3. Limite honesto: o iPhone não deixa app de site instalar pacote direto no WhatsApp; por isso aqui você baixa/compartilha e adiciona dentro do WhatsApp.
+
+<b>Dica</b>
+Foto vira WebP 512×512. Vídeo animado vira GIF. Vídeo com áudio vira MP4 quando o aparelho suporta; senão WebM.
+</div></section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));["foto","video","pacote","ajuda"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));});
+async function saveBlob(blob,name){
+  if(window.AndroidBridge&&AndroidBridge.saveFile){const buf=new Uint8Array(await blob.arrayBuffer());let s="";for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));AndroidBridge.saveFile(name,blob.type||"application/octet-stream",btoa(s));return "Salvo no aparelho: "+name;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return "Baixando: "+name;
+}
+async function shareBlob(blob,name){
+  const f=new File([blob],name,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return "Compartilhado.";}
+  return saveBlob(blob,name)+" (compartilhar não suportado aqui, baixei pra você)";
+}
+/* ---------- FOTO ---------- */
+const cv=$("cv"),ctx=cv.getContext("2d");let img=null,ox=0,oy=0,drag=null;
+$("pickPhoto").onclick=()=>$("photoIn").click();
+$("photoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;ox=oy=0;$("zoom").value=100;draw();$("photoMsg").textContent="Foto pronta. Ajuste zoom, texto e baixe.";};im.src=URL.createObjectURL(f);};
+function draw(){
+  ctx.clearRect(0,0,512,512);
+  if($("bgMode").value==="color"){ctx.fillStyle=$("bgColor").value;ctx.fillRect(0,0,512,512);}
+  if(img){
+    if($("bgMode").value==="blur"){ctx.save();ctx.filter="blur(24px) brightness(.8)";const s=Math.max(512/img.width,512/img.height)*1.2;ctx.drawImage(img,(512-img.width*s)/2,(512-img.height*s)/2,img.width*s,img.height*s);ctx.restore();}
+    const base=Math.max(512/img.width,512/img.height),s=base*($("zoom").value/100),w=img.width*s,h=img.height*s,x=(512-w)/2+ox,y=(512-h)/2+oy;
+    if($("border").checked&&$("bgMode").value==="transp"){ctx.save();ctx.shadowColor="#fff";ctx.shadowBlur=0;for(const[dx,dy]of[[-8,0],[8,0],[0,-8],[0,8],[-6,-6],[6,6],[-6,6],[6,-6]])ctx.drawImage(img,x+dx,y+dy,w,h);ctx.restore();}
+    ctx.drawImage(img,x,y,w,h);
+  }else{ctx.fillStyle="#ffffff88";ctx.font="700 34px system-ui";ctx.textAlign="center";ctx.fillText("Escolha uma foto",256,256);}
+  const size=+$("txtSize").value;ctx.font="900 "+size+"px system-ui";ctx.textAlign="center";ctx.lineJoin="round";
+  const line=(t,y)=>{if(!t.trim())return;t=t.trim().toUpperCase();while(ctx.measureText(t).width>480&&size>20){ctx.font="900 "+(parseInt(ctx.font)-4)+"px system-ui";}ctx.strokeStyle="#000";ctx.lineWidth=Math.max(6,size/7);ctx.strokeText(t,256,y);ctx.fillStyle=$("txtColor").value;ctx.fillText(t,256,y);};
+  line($("txtTop").value,size+14);line($("txtBot").value,512-22);
+}
+["zoom","txtTop","txtBot","txtColor","txtSize","bgMode","bgColor","border"].forEach(id=>$(id).addEventListener("input",draw));draw();
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const r=cv.getBoundingClientRect();ox=drag.ox+(e.clientX-drag.x)*512/r.width;oy=drag.oy+(e.clientY-drag.y)*512/r.height;draw();});
+cv.addEventListener("pointerup",()=>drag=null);
+async function photoBlob(){
+  draw();
+  for(const q of[.92,.82,.7,.55,.4]){const b=await new Promise(r=>cv.toBlob(r,"image/webp",q));if(b&&b.type==="image/webp"&&(b.size<=100000||q===.4))return{blob:b,ext:"webp"};}
+  const b=await new Promise(r=>cv.toBlob(r,"image/png"));return{blob:b,ext:"png"};
+}
+$("dlPhoto").onclick=async()=>{if(!img){$("photoMsg").textContent="Escolha uma foto primeiro.";return;}const{blob,ext}=await photoBlob();$("photoMsg").textContent=await saveBlob(blob,"ju-figurinha."+ext);};
+$("sharePhoto").onclick=async()=>{if(!img){$("photoMsg").textContent="Escolha uma foto primeiro.";return;}const{blob,ext}=await photoBlob();$("photoMsg").textContent=await shareBlob(blob,"ju-figurinha."+ext);};
+$("addPhoto").onclick=async()=>{if(!img){$("photoMsg").textContent="Escolha uma foto primeiro.";return;}const{blob,ext}=await photoBlob();addToPack(blob,"figurinha-"+(pack.length+1)+"."+ext);$("photoMsg").textContent="Adicionada ao pacote ("+pack.length+").";};
+/* ---------- PACOTE + ZIP ---------- */
+const pack=[];
+function addToPack(blob,name){if(pack.length>=30){alert("Pacote cheio: máximo 30 figurinhas.");return;}pack.push({blob,name});renderPack();}
+function renderPack(){
+  $("packCount").textContent=pack.length?"("+pack.length+")":"";
+  $("packHint").textContent=pack.length?pack.length+" figurinha(s). WhatsApp aceita pacote com 3 a 30.":"Pacote vazio. Crie figurinhas e toque em “Adicionar ao pacote”.";
+  $("pack").innerHTML="";
+  pack.forEach((p,i)=>{const fig=document.createElement("figure");const url=URL.createObjectURL(p.blob);
+    fig.innerHTML=(p.blob.type.startsWith("video")?'<video src="'+url+'" muted loop playsinline></video>':'<img src="'+url+'">')+'<button>Baixar</button><button>Remover</button>';
+    const[dl,rm]=fig.querySelectorAll("button");dl.onclick=()=>saveBlob(p.blob,p.name);rm.onclick=()=>{pack.splice(i,1);renderPack();};$("pack").appendChild(fig);});
+}
+const CRC=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return b=>{let c=0xFFFFFFFF;for(const x of b)c=t[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};})();
+async function zipBlob(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  for(const f of files){const data=new Uint8Array(await f.blob.arrayBuffer()),name=enc.encode(f.name),crc=CRC(data);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(h.buffer),name,data);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),name);off+=30+name.length+data.length;}
+  const cdSize=central.reduce((a,p)=>a+p.length,0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cdSize,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:"application/zip"});
+}
+async function packZip(){
+  if(!pack.length)throw new Error("Pacote vazio.");
+  const files=[...pack];
+  const tray=document.createElement("canvas");tray.width=tray.height=96;const tc=tray.getContext("2d");
+  const g=tc.createLinearGradient(0,0,96,96);g.addColorStop(0,"#7b2ff7");g.addColorStop(.6,"#f107a3");g.addColorStop(1,"#ff8a00");tc.fillStyle=g;tc.beginPath();tc.arc(48,48,48,0,7);tc.fill();tc.fillStyle="#fff";tc.font="900 34px system-ui";tc.textAlign="center";tc.fillText("JU",48,60);
+  files.push({blob:await new Promise(r=>tray.toBlob(r,"image/png")),"name":"tray.png"});
+  files.push({blob:new Blob([($("packName").value||"Ju Figurinhas")+"\nby Jardel\n"+pack.length+" figurinhas\n"],{type:"text/plain"}),name:"LEIA-ME.txt"});
+  return zipBlob(files);
+}
+$("dlPack").onclick=async()=>{try{$("packMsg").textContent=await saveBlob(await packZip(),($("packName").value||"ju-figurinhas").replace(/\s+/g,"-")+".zip");}catch(e){$("packMsg").textContent=e.message;}};
+$("sharePack").onclick=async()=>{try{$("packMsg").textContent=await shareBlob(await packZip(),($("packName").value||"ju-figurinhas").replace(/\s+/g,"-")+".zip");}catch(e){$("packMsg").textContent=e.message;}};
+/* ---------- VÍDEO ---------- */
+const vid=$("vid");let lastVideo=null;
+$("pickVideo").onclick=()=>$("videoIn").click();
+$("videoIn").onchange=e=>{const f=e.target.files[0];if(!f)return;vid.src=URL.createObjectURL(f);vid.onloadedmetadata=()=>{$("vStart").max=Math.max(0,vid.duration-1);$("vInfo").textContent="Vídeo de "+vid.duration.toFixed(1)+"s. Escolha começo e duração.";vid.play().catch(()=>{});};};
+function seek(t){return new Promise(r=>{vid.onseeked=()=>r();vid.currentTime=t;});}
+function squareCanvas(size){const c=document.createElement("canvas");c.width=c.height=size;return c;}
+function drawVideo(c){const x=c.getContext("2d"),s=Math.max(c.width/vid.videoWidth,c.height/vid.videoHeight),w=vid.videoWidth*s,h=vid.videoHeight*s;x.drawImage(vid,(c.width-w)/2,(c.height-h)/2,w,h);}
+/* GIF89a simples, paleta 3-3-2 */
+function gifEncode(frames,w,h,delayCs){
+  const out=[];const push=(...b)=>out.push(...b);const str=s=>{for(const ch of s)push(ch.charCodeAt(0));};
+  str("GIF89a");push(w&255,w>>8,h&255,h>>8,0xF7,0,0);
+  for(let i=0;i<256;i++)push((i>>5)*36,((i>>2)&7)*36,(i&3)*85);
+  push(0x21,0xFF,11);str("NETSCAPE2.0");push(3,1,0,0,0);
+  for(const fr of frames){
+    push(0x21,0xF9,4,4,delayCs&255,delayCs>>8,0,0,0x2C,0,0,0,0,w&255,w>>8,h&255,h>>8,0,8);
+    const px=new Uint8Array(w*h);
+    for(let i=0,j=0;i<fr.length;i+=4,j++)px[j]=((fr[i]>>5)<<5)|((fr[i+1]>>5)<<2)|(fr[i+2]>>6);
+    let dict=new Map(),next=258,codeSize=9;const reset=()=>{dict=new Map();for(let i=0;i<256;i++)dict.set(String(i),i);next=258;codeSize=9;};reset();
+    let bitBuf=0,bitCnt=0;const bytes=[];
+    const emit=code=>{bitBuf|=code<<bitCnt;bitCnt+=codeSize;while(bitCnt>=8){bytes.push(bitBuf&255);bitBuf>>=8;bitCnt-=8;}};
+    emit(256);let cur=String(px[0]);
+    for(let i=1;i<px.length;i++){const k=cur+","+px[i];
+      if(dict.has(k))cur=k;else{emit(dict.get(cur));
+        if(next<4096){dict.set(k,next++);if(next>(1<<codeSize)&&codeSize<12)codeSize++;}
+        else{emit(256);reset();}
+        cur=String(px[i]);}}
+    emit(dict.get(cur));emit(257);if(bitCnt>0)bytes.push(bitBuf&255);
+    for(let i=0;i<bytes.length;i+=255){const chunk=bytes.slice(i,i+255);push(chunk.length,...chunk);}push(0);
+  }
+  push(0x3B);return new Blob([new Uint8Array(out)],{type:"image/gif"});
+}
+$("expAnim").onclick=async()=>{
+  if(!vid.src){$("videoMsg").textContent="Escolha um vídeo primeiro.";return;}
+  $("expAnim").disabled=true;$("videoMsg").textContent="Criando figurinha animada…";
+  try{const size=320,fps=10,dur=+$("vDur").value,start=+$("vStart").value,c=squareCanvas(size),x=c.getContext("2d"),frames=[];
+    for(let i=0;i<Math.round(dur*fps);i++){await seek(start+i/fps);drawVideo(c);frames.push(x.getImageData(0,0,size,size).data);}
+    const blob=gifEncode(frames,size,size,Math.round(100/fps));
+    lastVideo={blob,name:"ju-figurinha-animada.gif"};$("addVideo").disabled=false;
+    $("videoMsg").textContent=await saveBlob(blob,lastVideo.name);
+  }catch(e){$("videoMsg").textContent="Não consegui criar: "+e.message;}
+  $("expAnim").disabled=false;
+};
+$("expAudio").onclick=async()=>{
+  if(!vid.src){$("videoMsg").textContent="Escolha um vídeo primeiro.";return;}
+  if(!window.MediaRecorder){$("videoMsg").textContent="Este navegador não grava vídeo. Tente no Chrome/Android.";return;}
+  $("expAudio").disabled=true;$("videoMsg").textContent="Gravando vídeo com áudio… não feche.";
+  try{const c=squareCanvas(512),stream=c.captureStream(30);
+    const vs=vid.captureStream?vid.captureStream():(vid.mozCaptureStream?vid.mozCaptureStream():null);
+    if(vs)vs.getAudioTracks().forEach(t=>stream.addTrack(t));
+    const mime=["video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(m=>MediaRecorder.isTypeSupported(m))||"";
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:1500000}:undefined),chunks=[];
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    const done=new Promise(r=>rec.onstop=r);
+    await seek(+$("vStart").value);vid.muted=false;await vid.play();rec.start(200);
+    const t0=performance.now(),dur=+$("vDur").value*1000;
+    await new Promise(r=>{const tick=()=>{drawVideo(c);if(performance.now()-t0<dur)requestAnimationFrame(tick);else r();};tick();});
+    rec.stop();vid.pause();await done;
+    const type=mime.split(";")[0]||"video/webm",ext=type.includes("mp4")?"mp4":"webm";
+    const blob=new Blob(chunks,{type});lastVideo={blob,name:"ju-figurinha-video."+ext};$("addVideo").disabled=false;
+    $("videoMsg").textContent=await saveBlob(blob,lastVideo.name)+(ext==="webm"?"\nSeu aparelho gravou WebM; no WhatsApp envie como vídeo.":"");
+  }catch(e){$("videoMsg").textContent="Não consegui gravar: "+e.message;}
+  $("expAudio").disabled=false;
+};
+$("addVideo").onclick=()=>{if(lastVideo){addToPack(lastVideo.blob,lastVideo.name);$("videoMsg").textContent="Adicionada ao pacote ("+pack.length+").";}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
